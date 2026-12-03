@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UiPath Cartographer Guide</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5f8b'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M32 14 L38 32 L32 50 L26 32 Z' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%231f5f8b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f5f4ef; --surface:#ffffff; --fg:#1c1e24; --muted:#5b616d; --line:#dcd9cf;
+  --accent:#1f5f8b; --accent-soft:#e1edf5; --ok:#2d7a4c; --code:#eceae3;
+  --font-head:"Space Grotesk", system-ui, sans-serif; --font-body:"Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13151a; --surface:#1c1f26; --fg:#ecebe6; --muted:#a3a9b4; --line:#2d3139;
+    --accent:#7fb8e0; --accent-soft:#1d2d3a; --ok:#68c48f; --code:#0e1014; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13151a; --surface:#1c1f26; --fg:#ecebe6; --muted:#a3a9b4; --line:#2d3139;
+  --accent:#7fb8e0; --accent-soft:#1d2d3a; --ok:#68c48f; --code:#0e1014; color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 var(--font-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));}
+.wrap{max-width:960px; margin:0 auto; padding-block:24px 56px}
+.top{border-bottom:1px solid var(--line); background:var(--surface)}
+.top .wrap{padding-block:32px 22px}
+.eyebrow{margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600}
+h1,h2,h3,h4{font-family:var(--font-head); line-height:1.2; text-wrap:balance; margin:0}
+h1{font-size:clamp(1.7rem, 1.2rem + 2vw, 2.5rem); font-weight:700}
+h2{font-size:1.55rem; font-weight:700; margin-bottom:6px}
+h3{font-size:1.2rem; font-weight:700}
+h4{font-size:1.02rem; font-weight:700; margin:16px 0 4px}
+.lede{margin:10px 0 0; color:var(--muted); max-width:66ch}
+.overall{display:flex; align-items:center; gap:14px; margin-top:20px; flex-wrap:wrap}
+.bar{flex:1 1 220px; height:8px; background:var(--line); border-radius:99px; overflow:hidden}
+.bar span{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
+#barText{margin:0; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+.tabs{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-block:10px}
+.tabs::-webkit-scrollbar{display:none}
+button{font:inherit; cursor:pointer}
+.tabs button{flex:0 0 auto; border:1px solid var(--line); background:transparent; color:var(--fg); padding:8px 14px; border-radius:99px; font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.ghost{border:1px solid var(--line); background:transparent; color:var(--muted); padding:6px 12px; border-radius:8px; font-size:13px}
+.btn{border:1px solid var(--line); background:var(--surface); color:var(--fg); padding:8px 14px; border-radius:8px; font-weight:600; font-size:14px}
+.btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:22px; margin-bottom:18px}
+.meta{font-size:13px; color:var(--muted); margin:4px 0 0}
+.tag{display:inline-block; font-size:12px; padding:2px 8px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-weight:600; margin:2px 6px 2px 0}
+.done{display:inline-flex; align-items:center; gap:8px; margin:6px 0; padding:8px 12px; border:1px dashed var(--line); border-radius:8px; cursor:pointer; font-size:14px}
+.done input{width:16px; height:16px; accent-color:var(--ok)}
+.done:has(input:checked){border-style:solid; border-color:var(--ok); color:var(--ok)}
+p{margin:8px 0; max-width:70ch}
+ul,ol{margin:6px 0; padding-left:22px; max-width:70ch}
+li{margin:5px 0}
+.step{border-top:1px solid var(--line); padding-top:14px; margin-top:16px}
+.example{background:var(--accent-soft); border-radius:8px; padding:10px 14px; margin-top:10px; font-size:14px; max-width:70ch}
+.example strong{color:var(--accent)}
+.prompt{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; background:var(--code); padding:2px 6px; border-radius:5px}
+.warn{border-left:3px solid var(--accent); padding:8px 12px; background:var(--accent-soft); border-radius:6px; margin-top:10px; max-width:70ch}
+.link{color:var(--accent); font-weight:600}
+table{width:100%; border-collapse:collapse; font-size:14px; margin-top:10px}
+th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+th{font-family:var(--font-head); font-size:13px; color:var(--muted); font-weight:700}
+.scroll{overflow-x:auto}
+dl{margin:0}
+dt{font-weight:700; margin-top:12px; font-family:var(--font-head)}
+dd{margin:2px 0 0; color:var(--muted); max-width:70ch}
+input[type=text], select{font:inherit; width:100%; min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--fg)}
+.ws-head, .ws-row{display:grid; grid-template-columns:1.3fr 1fr 1fr 1.1fr 1.6fr 44px; gap:8px; align-items:center}
+.ws-head{font-family:var(--font-head); font-size:13px; color:var(--muted); font-weight:700; margin-top:14px}
+.ws-row{margin-top:8px}
+.ws-row .rm{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:7px; padding:7px 0}
+.ws-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+.ws-preview{font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--code); padding:14px; border-radius:8px; overflow-x:auto; white-space:pre; margin-top:14px; max-height:360px}
+.ws-status{font-size:13px; color:var(--muted); margin-top:8px}
+@media (max-width:720px){
+  .ws-head{display:none}
+  .ws-row{grid-template-columns:1fr; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--bg)}
+  .ws-row .rm{justify-self:start; padding:6px 12px}
+}
+.note{font-size:13px; color:var(--muted); margin-top:28px; max-width:70ch}
+[hidden]{display:none!important}
+@media (max-width:520px){ .card{padding:18px} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Step-by-step learning guide</p>
+    <h1>UiPath Cartographer Guide</h1>
+    <p class="lede">How to get into Cartographer, what each piece means, and how to go from raw process notes to a PDD, an SDD and a published handoff. Written for beginners. Your progress is saved in this browser.</p>
+    <div class="overall">
+      <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+      <p id="barText" aria-live="polite"></p>
+      <button class="ghost" id="themeBtn" type="button">Theme: System</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" style="padding-block:0">
+  <nav class="tabs" id="mainTabs" aria-label="Sections">
+    <button type="button" data-view="access" aria-selected="true">1. Get access</button>
+    <button type="button" data-view="concepts" aria-selected="false">2. Key concepts</button>
+    <button type="button" data-view="steps" aria-selected="false">3. Step by step</button>
+    <button type="button" data-view="worksheet" aria-selected="false">4. Worksheet</button>
+    <button type="button" data-view="work" aria-selected="false">5. All the work</button>
+    <button type="button" data-view="practice" aria-selected="false">6. Practice</button>
+    <button type="button" data-view="help" aria-selected="false">7. Help and links</button>
+  </nav>
+</div>
+
+<main class="wrap" style="padding-top:12px">
+
+  <!-- 1. ACCESS -->
+  <section id="view-access">
+    <article class="card">
+      <h2>Before you start: what you need</h2>
+      <p class="meta">Ask your UiPath administrator if any of these are missing. You cannot fix them from inside Cartographer.</p>
+      <ul>
+        <li>Membership in your UiPath organization, and a tenant-level role that allows you to use Cartographer.</li>
+        <li><strong>Personal Automation</strong> enabled for your organization.</li>
+        <li>A <strong>user license</strong>, and <strong>User License Management</strong> enabled for the organization.</li>
+        <li>A computer that meets the hardware and software requirements for UiPath Assistant (check the installation page for your version).</li>
+        <li>An internet connection.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>Personal setup (Community Edition)</h2>
+      <p class="meta">No organization license yet? You can use a free Community account. Cartographer's availability on Community is not confirmed in the public documentation, so check the first time you connect.</p>
+      <ol>
+        <li><strong>Create a free account.</strong> Go to cloud.uipath.com and select <strong>Register</strong>, or use the free-account link on uipath.com/developers. No credit card is needed. Choose the Community plan.</li>
+        <li><strong>Note your tenant.</strong> After you sign in, your personal organization and tenant are created. The Community plan includes one tenant, one Pro user license, one Plus user license and one unattended robot.</li>
+        <li><strong>Check your license.</strong> Open the <strong>Admin</strong> area and confirm your user has a Pro license. Cartographer needs a user license.</li>
+        <li><strong>Check User License Management.</strong> In the Admin area, open <strong>Settings</strong>, then <strong>Advanced</strong>, and make sure <strong>User License Management</strong> is on. Personal Automation is not mentioned for Community, so if Cartographer does not appear later, check it here first.</li>
+        <li><strong>Download the installer.</strong>
+          <ul>
+            <li><strong>Windows:</strong> the Community installer <span class="prompt">UiPathPlatform.msi</span>. Choose <strong>Assistant, Delegate &amp; Cartographer</strong>.</li>
+            <li><strong>macOS:</strong> the Community <span class="prompt">UiPathPlatformCommunity.pkg</span> (labelled Preview). It needs an Apple Silicon Mac (M1 or later) with at least 8 GB of free disk space. Intel Macs are not supported.</li>
+          </ul>
+        </li>
+        <li><strong>Connect Assistant.</strong> Open UiPath Assistant, go to <strong>Preferences</strong>, then <strong>Orchestrator connection</strong>. Sign in and choose your tenant.</li>
+        <li><strong>Open Cartographer.</strong> Use the <strong>Product switcher</strong> in the title bar and choose <strong>Cartographer</strong>.</li>
+      </ol>
+      <div class="warn"><strong>If Cartographer does not appear:</strong> it is probably not included in your Community license yet. You can still complete the practice exercise on paper and the Worksheet tab in this guide, and build the agent parts in Studio and Agent Builder.</div>
+      <p class="meta">Community usage includes a monthly credits pool. Check Settings, then General, to see how much you have used. Community support is through the Community Forum.</p>
+    </article>
+
+    <article class="card">
+      <h2>Install Cartographer (organization setup)</h2>
+      <p class="meta">Cartographer is installed together with UiPath Assistant and Delegate.</p>
+      <div class="step">
+        <h4>On Windows</h4>
+        <ol>
+          <li>Download the installer from your organization's download page, or from the Cartographer installation guide at docs.uipath.com.</li>
+          <li>Double-click the <strong>.msi</strong> file to run it.</li>
+          <li>On the setup screen, select <strong>Assistant, Delegate &amp; Cartographer</strong>. The Robot and Extensions options are selected for you.</li>
+          <li>Tick to accept the License Agreement. You can open <strong>Advanced configuration</strong> if your IT team gave you settings, otherwise leave it alone.</li>
+          <li>Select <strong>Install</strong>, then wait for the progress bar to finish.</li>
+        </ol>
+      </div>
+      <div class="step">
+        <h4>On a Mac</h4>
+        <ol>
+          <li>Cartographer on macOS supports Apple Silicon only. Intel Macs are not supported.</li>
+          <li>Open the installer file, which is a DMG or a PKG depending on your edition.</li>
+          <li>For a DMG, drag <strong>UiPath Assistant</strong> onto the <strong>Applications</strong> shortcut. A DMG install does not update itself automatically.</li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Connect to your tenant</h2>
+      <ol>
+        <li>Open <strong>UiPath Assistant</strong> from the Start menu on Windows, or from Applications on a Mac.</li>
+        <li>Select <strong>Preferences</strong> in Assistant.</li>
+        <li>Choose <strong>Orchestrator connection</strong>.</li>
+        <li>Sign in with your UiPath account, then select your <strong>tenant</strong> from the list.</li>
+        <li>Check that the connection status shows as connected. Once you are connected and licensed, Cartographer appears in the product switcher.</li>
+      </ol>
+    </article>
+
+    <article class="card">
+      <h2>Open Cartographer and find your way around</h2>
+      <ol>
+        <li>In the <strong>title bar</strong> at the top of Assistant, open the <strong>Product switcher</strong> and choose <strong>Cartographer</strong>.</li>
+        <li>Look at the <strong>sidebar</strong>. The first item is <strong>New business process</strong>. Below it are <strong>Business processes</strong> (your project list) and <strong>Business tasks</strong>.</li>
+        <li>The <strong>chat box</strong> at the bottom is where you talk to Cartographer. Next to it are an <strong>Approval mode</strong> setting, a <strong>model picker</strong>, and a <strong>+</strong> button for <strong>Attach files</strong> and <strong>Routines</strong>.</li>
+        <li>Open a project and the sidebar shows <strong>Progress</strong>, <strong>Resources</strong>, <strong>Knowledge</strong> and <strong>Settings</strong>. The <strong>gear icon</strong> opens <strong>Project settings</strong>, with the tabs <strong>Basics</strong>, <strong>Security</strong> and <strong>Skills</strong>.</li>
+        <li>The <strong>bell icon</strong> in the title bar shows notifications, such as a finished generation.</li>
+      </ol>
+      <div class="warn"><strong>Not on the Cartographer pages:</strong> which screen to choose first, or whether Delegate can start a process. Follow the steps above and ask your admin if a screen is missing.</div>
+    </article>
+  </section>
+
+  <!-- 2. CONCEPTS -->
+  <section id="view-concepts" hidden>
+    <article class="card">
+      <h2>Key concepts, explained simply</h2>
+      <p class="meta">Read these in order. Each one is used in the steps that follow.</p>
+
+      <div class="step">
+        <h4>Business process vs business task</h4>
+        <p><strong>Business process</strong> is a multi-session interview that maps a whole process. It produces a PDD and, once the PDD is approved, an SDD. <strong>Business task</strong> is a shorter, single-session, single-owner flow for one task. It produces a 5-section Task Design Document (TDD).</p>
+        <div class="example"><strong>Example:</strong> "How we onboard a new supplier" is a business process. "Reset a customer's password" is a business task.</div>
+      </div>
+
+      <div class="step">
+        <h4>Source material</h4>
+        <p>The notes, documents and recordings you give Cartographer. You can upload PDF, Word (.docx), PowerPoint (.pptx), images, Excel (.xlsx), Markdown, text, audio and video, or refer to a file path.</p>
+        <div class="example"><strong>Example:</strong> an SOP in Word, a process diagram as a PNG, and a transcript of a call with the team lead.</div>
+      </div>
+
+      <div class="step">
+        <h4>AS-IS</h4>
+        <p>The process as it works today: who does what, in which systems, with which business rules, and where the gaps are. Cartographer builds it through a conversational interview covering five areas: process framing, roles and systems, step-by-step walkthrough, business rules and gaps.</p>
+        <div class="example"><strong>Example:</strong> "Managers approve leave by email. HR re-enters the dates in a spreadsheet. Nobody owns the balance check." Each of these becomes part of the AS-IS map.</div>
+      </div>
+
+      <div class="step">
+        <h4>The confirmed and locked AS-IS map</h4>
+        <p>When you explicitly confirm the map, it is locked. Cartographer will not move on to design until you do. A reply like "Looks good" does not count. You must say the confirmation clearly.</p>
+        <div class="example"><strong>Example:</strong> type <span class="prompt">I confirm the process map.</span></div>
+      </div>
+
+      <div class="step">
+        <h4>TO-BE</h4>
+        <p>The future-state map. Cartographer proposes how each step should work, and you decide the automation mode for each one. The map is colour-coded by mode.</p>
+        <div class="example"><strong>Example:</strong> "Check leave balance" becomes Fully Automated, "Approve unusual request" becomes Human Review.</div>
+      </div>
+
+      <div class="step">
+        <h4>Automation modes</h4>
+        <ul>
+          <li><strong>Fully Automated</strong> (blue): a system does the step with no person involved.</li>
+          <li><strong>Assisted</strong> (teal): a robot or agent helps a person do the step.</li>
+          <li><strong>Agent</strong> (brown): an AI agent makes the decision or does the work.</li>
+          <li><strong>Human Review</strong> (dark red): a person checks or approves the result.</li>
+          <li><strong>Manual</strong> (green): a person does the step. Cartographer suggests Manual as the safe default when a step is unclear.</li>
+        </ul>
+      </div>
+
+      <div class="step">
+        <h4>Transformation decisions</h4>
+        <p>Each proposed change to the process appears in a decisions table, where you accept or reject it. Accepted changes flow into the TO-BE map and the documents.</p>
+        <div class="example"><strong>Example:</strong> Cartographer proposes "Auto-check balance before approval". You accept it. Another proposal, "Remove manager approval", you reject.</div>
+      </div>
+
+      <div class="step">
+        <h4>PDD (Process Design Document)</h4>
+        <p>A downloadable Word document (.docx) that combines the AS-IS and TO-BE maps with the rules and gaps. Business owners review and approve it. Length depends on the format you choose: PDD (30 to 50 pages), SOP (15 to 25 pages) or Transformation Brief (3 to 5 pages).</p>
+        <div class="example"><strong>Example:</strong> the leave process PDD is sent to HR for sign-off before any build starts.</div>
+      </div>
+
+      <div class="step">
+        <h4>SDD (Solution Design Document)</h4>
+        <p>A build-ready specification generated only after the PDD is approved. It is written for developers and coding agents. The documentation describes it as Markdown.</p>
+        <div class="example"><strong>Example:</strong> the SDD lists the systems to connect, the fields to read, and the rules the build must follow.</div>
+      </div>
+
+      <div class="step">
+        <h4>Map of Work and Decision Ledger</h4>
+        <p>Product direction: the Map of Work is meant to be the single, versioned, governed record of how the business runs, and the Decision Ledger records run-time decisions so they can feed back into it. The public documentation does not give navigation steps for either, so treat them as background for now.</p>
+      </div>
+
+      <div class="step">
+        <h4>Integration Service, MCP servers and MCP apps</h4>
+        <p>Ways Cartographer connects to other systems. Integration Service connectors cover managed business apps such as Outlook, Slack and Salesforce. MCP servers cover your own or local tools. MCP apps add interactive screens inside a conversation.</p>
+        <div class="example"><strong>Example:</strong> an Integration Service connector reads the leave calendar. A custom MCP server exposes the HR balance lookup from an internal tool.</div>
+      </div>
+
+      <div class="step">
+        <h4>Skills and plugins</h4>
+        <p>A <strong>skill</strong> is a reusable instruction set Cartographer can follow. A <strong>plugin</strong> bundles skills and MCP servers together so a team can reuse them.</p>
+        <div class="example"><strong>Example:</strong> a plugin named "HR Leave" bundles a skill for leave rules and the MCP server for the balance lookup.</div>
+      </div>
+
+      <div class="step">
+        <h4>Automation Hub</h4>
+        <p>The place where published PDDs, SDDs and diagrams are stored for the wider team. Cartographer publishes to a business process record in Automation Hub.</p>
+      </div>
+
+      <div class="step">
+        <h4>Approval mode and Restricted access</h4>
+        <p><strong>Approval mode</strong> controls how often Cartographer asks before it acts. <strong>Restricted access</strong> limits what it can reach. For the SDD step, stricter settings can stop the run, so the steps below tell you which setting to use.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3. STEP BY STEP -->
+  <section id="view-steps" hidden>
+    <article class="card">
+      <h2>Step by step: from raw notes to handoff</h2>
+      <p class="meta">Follow these stages in order. Each stage ends with your review and approval. Cartographer will not skip ahead.</p>
+
+      <div class="step">
+        <span class="tag">Step 0</span>
+        <h4>Gather and check your source material</h4>
+        <ol>
+          <li>Collect the SOP, any process diagram, notes or recordings, and the names of the people who do the work.</li>
+          <li>Unlock any password-protected files first. Run OCR on scanned PDFs so the text can be read.</li>
+          <li>Remove or mask sensitive data such as personal details and account numbers before you upload.</li>
+          <li>Save the files with clear names, for example <span class="prompt">leave-SOP-v2.pdf</span>.</li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 1</span>
+        <h4>Start a new business process (Discovery)</h4>
+        <ol>
+          <li>In the sidebar, select <strong>New business process</strong>.</li>
+          <li>Give it a name, for example <span class="prompt">Leave request</span>.</li>
+          <li>Click the <strong>+</strong> button next to the chat box, choose <strong>Attach files</strong>, and select your files. You can attach several in one message.</li>
+          <li>Describe the process in your own words, for example: <span class="prompt">This process covers how employees request leave and how HR records it.</span></li>
+          <li>Read Cartographer's summary of what it found. Correct anything wrong. If you are not sure about something, say so, for example: <span class="prompt">I don't know who checks the balance, mark that as a gap.</span></li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 2</span>
+        <h4>Define the AS-IS process</h4>
+        <ol>
+          <li>Answer the interview questions. Cartographer covers five areas: how the process starts and ends, roles and systems, a walkthrough of each step, business rules, and gaps.</li>
+          <li>Rename or correct a step by typing, for example: <span class="prompt">Rename Step 2 to Manager reviews request.</span></li>
+          <li>Ask for benchmarks if useful: <span class="prompt">Search for and include process benchmarks from the process knowledge.</span></li>
+          <li>Open the <strong>Progress</strong> panel and check the <strong>FACTS (AS-IS)</strong> group, which shows what is still open.</li>
+          <li>When the map is right, confirm it clearly by typing: <span class="prompt">I confirm the process map.</span> The map is then locked.</li>
+        </ol>
+        <div class="example"><strong>Check:</strong> every step has a role and a system, and no step is marked TBD or placeholder.</div>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 3</span>
+        <h4>Design the TO-BE (future state)</h4>
+        <ol>
+          <li>The AS-IS map must be locked first. Then type: <span class="prompt">Let's design the future state.</span> or <span class="prompt">Continue to Design to-be.</span></li>
+          <li>Cartographer walks you through each step. For each one, choose an automation mode: Fully Automated, Assisted, Agent, Human Review or Manual.</li>
+          <li>If you are unsure, choose <strong>Manual</strong>. You can change it later.</li>
+          <li>Review the accepted and rejected transformation decisions in the table.</li>
+          <li>The session takes about an hour and you can pause it. When the colour-coded map is right, confirm it: <span class="prompt">I confirm the future-state map.</span></li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 4</span>
+        <h4>Validate the TO-BE</h4>
+        <ol>
+          <li>Walk through one normal case and one unusual case on the map, step by step.</li>
+          <li>Ask Cartographer about any gap it finds, for example: <span class="prompt">What happens if the manager does not reply in 3 days?</span></li>
+          <li>Fix anything that fails, then confirm again.</li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 5</span>
+        <h4>Architect the process: create the PDD</h4>
+        <ol>
+          <li>Type <span class="prompt">Create the PDD</span> or select the suggested prompt.</li>
+          <li>Choose the document format: <strong>PDD</strong> (30 to 50 pages), <strong>Standard Operating Procedure</strong> (15 to 25 pages), or <strong>Transformation Brief</strong> (3 to 5 pages). If you skip this, you get a standard PDD.</li>
+          <li>Wait two to five minutes for generation.</li>
+          <li>Review each section. To change one, select the <strong>Refine section</strong> link at the bottom of it, and describe the change in plain language, for example: <span class="prompt">Expand the task Approve leave request to 4 to 7 steps.</span></li>
+          <li>You can also edit directly in the <strong>document panel</strong>. Afterwards, tell Cartographer what you changed, for example: <span class="prompt">I edited the PDD in the Approvals section. Update your notes.</span></li>
+          <li>Check the quality rules: every step has a role and system, every decision has at least two paths, no TBD, and the version is 0.x for a draft or 1.0 for final.</li>
+          <li>Select <strong>Download</strong> to save the .docx file.</li>
+          <li>Get the PDD approved by the business owner. The SDD step only starts after approval.</li>
+        </ol>
+        <div class="example"><strong>Output:</strong> a Word file, for example <span class="prompt">Leave request - PDD v1.0.docx</span>. The exact file name is set by the product, so check the download.</div>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 6</span>
+        <h4>Architect the solution: create the SDD</h4>
+        <ol>
+          <li>Open the <strong>gear icon</strong> for the project, then the <strong>Security</strong> tab. Set <strong>Restricted access</strong> to <strong>Off</strong>. Set <strong>Approval mode</strong> to <strong>Full access</strong>, or to Smart or Adaptive. Stricter settings can stall the run.</li>
+          <li>Back in the chat, select the suggested prompt <strong>Design the solution from the PDD</strong>, or type <span class="prompt">design solution</span> or <span class="prompt">create SDD</span>.</li>
+          <li>Choose <strong>Autonomously</strong> (pauses only for a required case review) or <strong>Interactively</strong> (pauses at architecture checkpoints). Beginners should choose Interactively.</li>
+          <li>Answer any architecture questions and review the checkpoints.</li>
+          <li>Review the SDD. Check the systems to connect, the data fields, and the rules.</li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Step 7</span>
+        <h4>Handoff: publish to Automation Hub</h4>
+        <ol>
+          <li>Confirm your organization has an Automation Hub instance in the same tenant, and that the <span class="prompt">uipath-automationhub</span> skill is available.</li>
+          <li>To publish the PDD, select <strong>Publish this PDD to Automation Hub</strong>. To publish the SDD, select <strong>Publish this SDD to Automation Hub</strong>. This uploads both documents.</li>
+          <li>For a diagram, type <span class="prompt">Publish the diagram to the Automation Hub business process.</span> This publishes BPMN only.</li>
+          <li>Cartographer matches the business process by its exact name in the Process Repository. If none exists, it creates one, so keep the name identical.</li>
+          <li>Select <strong>Open the Automation Hub process record</strong>, or the title link, then open the <strong>Documentation</strong> tab.</li>
+          <li>On each card (SDD and PDD), use <strong>Preview</strong>, <strong>Update</strong>, <strong>Download</strong> or <strong>Delete</strong>. The ⋯ menu has more options.</li>
+          <li>Tell the developer and business owner where the documents are.</li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Optional</span>
+        <h4>Connect external tools</h4>
+        <ol>
+          <li>Open <strong>Add-ons &amp; Integrations</strong> in the sidebar.</li>
+          <li>For a managed app, choose an <strong>Integration Service</strong> connector and sign in when asked.</li>
+          <li>For your own tool, choose <strong>MCP servers</strong>, then <strong>Add MCP server</strong>. Pick <strong>Remote</strong> (enter a URL, a title and optional headers) or <strong>Local</strong> (enter a title, a command, arguments, a working directory and any environment variables).</li>
+          <li>Select <strong>Save</strong>, then switch the server to <strong>Enabled</strong>.</li>
+          <li>Test it in the chat: <span class="prompt">Use the balance tool to check my leave balance.</span></li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Optional</span>
+        <h4>Package your work as a plugin</h4>
+        <ol>
+          <li>Open <strong>Add-ons &amp; Integrations</strong>, then <strong>Plugins</strong>.</li>
+          <li>Select <strong>New plugin</strong>. Enter a name, a description and the author.</li>
+          <li>Under <strong>Skills</strong> and <strong>MCP servers</strong>, select the local items to include.</li>
+          <li>Optionally, add a credential under <strong>Credential definitions</strong>. Optionally, tick <strong>Also publish to Orchestrator</strong> or a shared feed.</li>
+          <li>Select <strong>Create plugin</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <span class="tag">Watch your usage</span>
+        <h4>Check your monthly allowance</h4>
+        <p>Each session uses a monthly allowance from your organization's AI usage pool. Open <strong>Settings</strong>, then <strong>General</strong>, to see the percentage used and remaining. Cartographer warns you as you approach the limit. When the allowance runs out, an admin top-up is needed or work pauses until the month resets.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- 4. WORKSHEET (interactive) -->
+  <section id="view-worksheet" hidden>
+    <article class="card">
+      <h2>Process worksheet</h2>
+      <p class="meta">Practise the thinking behind Cartographer with no login. List the steps of a process, give each one a role and system, choose an automation mode, and write its rule. Your work saves in this browser. Download it as a Markdown file when you are done.</p>
+
+      <div class="ws-actions">
+        <button class="btn primary" type="button" id="wsExample">Load leave request example</button>
+        <button class="btn" type="button" id="wsAdd">Add step</button>
+        <button class="btn" type="button" id="wsDownload">Download as .md</button>
+        <button class="btn" type="button" id="wsCopy">Copy as text</button>
+        <button class="ghost" type="button" id="wsClear">Clear</button>
+      </div>
+      <p class="ws-status" id="wsStatus" aria-live="polite"></p>
+
+      <label style="display:block; margin-top:16px">
+        <span class="meta" style="display:block; margin-bottom:4px">Process name</span>
+        <input type="text" id="wsName" placeholder="for example, Leave request" maxlength="80">
+      </label>
+
+      <div class="ws-head" aria-hidden="true">
+        <span>Step (what happens)</span><span>Role</span><span>System</span><span>Automation mode</span><span>Business rule</span><span></span>
+      </div>
+      <div id="wsRows"></div>
+
+      <h4 style="margin-top:22px">Preview</h4>
+      <pre class="ws-preview" id="wsPreview" tabindex="0"></pre>
+    </article>
+  </section>
+
+  <!-- 5. ALL THE WORK -->
+  <section id="view-work" hidden>
+    <article class="card">
+      <h2>Everything Cartographer does</h2>
+      <p class="meta">A summary of each piece of work, what goes in, what comes out, and where it fits.</p>
+      <div class="scroll">
+      <table>
+        <tr><th>Work</th><th>What you give it</th><th>What it produces</th><th>Your decision</th></tr>
+        <tr><td>Discovery</td><td>Documents, notes, recordings, a description</td><td>Process summary and open questions</td><td>Correct the summary</td></tr>
+        <tr><td>AS-IS interview</td><td>Answers to five areas of questions</td><td>AS-IS process map with rules and gaps</td><td>Confirm and lock the map</td></tr>
+        <tr><td>TO-BE design</td><td>Automation mode choice for each step</td><td>Colour-coded future-state map</td><td>Choose modes, confirm the map</td></tr>
+        <tr><td>Transformation decisions</td><td>Proposed process changes</td><td>Accepted or rejected change log</td><td>Accept or reject each change</td></tr>
+        <tr><td>Validation</td><td>Normal and unusual cases</td><td>Gap list and fixes</td><td>Confirm again after fixes</td></tr>
+        <tr><td>PDD generation</td><td>Confirmed AS-IS and TO-BE, format choice</td><td>Word document (.docx), with versioning</td><td>Refine, approve</td></tr>
+        <tr><td>SDD generation</td><td>Approved PDD, settings, run mode</td><td>Build-ready SDD (Markdown)</td><td>Review checkpoints, approve</td></tr>
+        <tr><td>Business task (TDD)</td><td>One task, one owner, one session</td><td>5-section Task Design Document</td><td>Review and approve</td></tr>
+        <tr><td>Diagram</td><td>Confirmed process map</td><td>BPMN diagram</td><td>Publish to Automation Hub</td></tr>
+        <tr><td>Handoff</td><td>Approved SDD and PDD</td><td>Records in Automation Hub, Documentation tab</td><td>Share the link</td></tr>
+        <tr><td>Refinement</td><td>Plain-language change request or panel edit</td><td>Updated section, with the correction logged</td><td>Confirm each section</td></tr>
+        <tr><td>Connections</td><td>Integration Service connector or MCP server</td><td>Live access to other tools during work</td><td>Enable and test</td></tr>
+        <tr><td>Plugins</td><td>Skills and MCP servers</td><td>A reusable, shareable bundle</td><td>Create and publish</td></tr>
+      </table>
+      </div>
+      <div class="warn"><strong>Note:</strong> the public documentation names the PDD and SDD outputs, and the product page describes the Map of Work and Decision Ledger. Some file names and publishing screens are not documented in detail, so check the on-screen labels in your version.</div>
+    </article>
+  </section>
+
+  <!-- 6. PRACTICE -->
+  <section id="view-practice" hidden>
+    <article class="card">
+      <h2>Practice: Leave request, start to finish</h2>
+      <p class="meta">An invented process you can use to try every stage. Work on paper first, or use the Worksheet tab, if you do not have access yet.</p>
+      <h4>The process</h4>
+      <ol>
+        <li>An employee emails their manager with the dates and reason for leave.</li>
+        <li>The manager checks the team calendar and approves or rejects by email.</li>
+        <li>HR copies approved dates into a spreadsheet.</li>
+        <li>HR checks the leave balance by hand and updates it.</li>
+        <li>The employee gets a confirmation email.</li>
+      </ol>
+      <h4>Tasks, in order</h4>
+      <ol>
+        <li>Write the five steps as they happen today (AS-IS). Mark the step that takes the longest.</li>
+        <li>Choose an automation mode for each step, with one reason per step.</li>
+        <li>Write three business rules, for example "Requests over 10 days need a second approval."</li>
+        <li>Write one sentence describing the future process from start to finish.</li>
+        <li>Name the two systems the solution needs, for example the calendar and the leave system.</li>
+        <li>Write the open questions the PDD must answer before it can be approved.</li>
+      </ol>
+      <h4>Checklist</h4>
+      <label class="done"><input type="checkbox" data-check="p1"> AS-IS steps written</label><br>
+      <label class="done"><input type="checkbox" data-check="p2"> Automation modes chosen with reasons</label><br>
+      <label class="done"><input type="checkbox" data-check="p3"> Three business rules written</label><br>
+      <label class="done"><input type="checkbox" data-check="p4"> Future process sentence written</label><br>
+      <label class="done"><input type="checkbox" data-check="p5"> Systems named</label><br>
+      <label class="done"><input type="checkbox" data-check="p6"> Open questions listed</label>
+
+      <div class="step">
+        <h4>If you have Cartographer access</h4>
+        <p>Create a business process called <span class="prompt">Leave request (practice)</span>, paste your five steps as a text file, and follow Steps 1 to 7 in this guide. Use the notes from the checklist as your source material.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- 7. HELP -->
+  <section id="view-help" hidden>
+    <article class="card">
+      <h2>When something goes wrong</h2>
+      <dl>
+        <dt>Cartographer is not in the product switcher</dt>
+        <dd>Check that Assistant is connected to your tenant, that you have a user license, and that Personal Automation is enabled. On Community, check User License Management as well. Ask your admin if you are in an organization.</dd>
+        <dt>The SDD step stops or stalls</dt>
+        <dd>Set Restricted access to Off and Approval mode to Full access (or Smart or Adaptive) in Project settings, then try again.</dd>
+        <dt>Cartographer pauses or warns about usage</dt>
+        <dd>Check Settings, then General. Your monthly allowance may be used up. Ask an admin for a top-up, or wait for the month to reset.</dd>
+        <dt>A file will not read</dt>
+        <dd>Unlock password-protected files, run OCR on scanned PDFs, and transcribe large audio files first.</dd>
+        <dt>Publish to Automation Hub fails</dt>
+        <dd>Check that the business process name matches the Process Repository name exactly, and that the Automation Hub skill is available.</dd>
+        <dt>A PDD section is wrong</dt>
+        <dd>Use the Refine section link and describe the change. If you edited the document panel, tell Cartographer what changed.</dd>
+      </dl>
+    </article>
+    <article class="card">
+      <h2>Glossary</h2>
+      <dl>
+        <dt>AS-IS</dt><dd>The process as it works today.</dd>
+        <dt>TO-BE</dt><dd>The future-state process, with an automation mode for each step.</dd>
+        <dt>PDD</dt><dd>Process Design Document (.docx): AS-IS and TO-BE combined, approved before the SDD.</dd>
+        <dt>SDD</dt><dd>Solution Design Document: the build-ready specification for developers and coding agents.</dd>
+        <dt>TDD</dt><dd>Task Design Document: the 5-section document for a single business task.</dd>
+        <dt>Automation mode</dt><dd>Fully Automated, Assisted, Agent, Human Review or Manual.</dd>
+        <dt>Map of Work</dt><dd>The versioned, governed record of how the business runs (product direction).</dd>
+        <dt>Decision Ledger</dt><dd>A record of run-time decisions that feeds back into the Map of Work (product direction).</dd>
+        <dt>Integration Service</dt><dd>UiPath's connector layer for managed business apps.</dd>
+        <dt>MCP server</dt><dd>A server that gives AI applications access to tools, using the Model Context Protocol.</dd>
+        <dt>Plugin</dt><dd>A bundle of skills and MCP servers that can be shared.</dd>
+        <dt>Automation Hub</dt><dd>Where published documents and diagrams are stored for the team.</dd>
+      </dl>
+    </article>
+    <article class="card">
+      <h2>Official links</h2>
+      <ul>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/introduction" target="_blank" rel="noopener">Cartographer documentation: introduction</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/installation" target="_blank" rel="noopener">Installation guide</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/the-cartographer-interface" target="_blank" rel="noopener">The Cartographer interface</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/providing-documents-to-cartographer" target="_blank" rel="noopener">Providing documents to Cartographer</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/to-be-design-and-pdd-generation" target="_blank" rel="noopener">TO-BE design and PDD generation</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/generating-an-sdd" target="_blank" rel="noopener">Generating an SDD</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/as-is-documentation" target="_blank" rel="noopener">AS-IS documentation</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/sending-documents-to-automation-hub" target="_blank" rel="noopener">Sending documents to Automation Hub</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/configuring-external-tools-with-mcp-servers" target="_blank" rel="noopener">Configuring external tools with MCP servers</a></li>
+        <li><a class="link" href="https://docs.uipath.com/cartographer/standalone/latest/user-guide/usage-and-limits" target="_blank" rel="noopener">Usage and limits</a></li>
+        <li><a class="link" href="https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/community-plan" target="_blank" rel="noopener">Community plan</a></li>
+        <li><a class="link" href="https://www.uipath.com/product/cartographer" target="_blank" rel="noopener">Cartographer product page</a></li>
+      </ul>
+      <p class="meta">Links open in a new tab. Screens and settings change between releases, so check the official pages for your version.</p>
+    </article>
+    <p class="note">This guide is based on UiPath's public Cartographer documentation. Where the documentation does not state a detail, the guide says so.</p>
+  </section>
+
+</main>
+
+<script>
+/* ---------- Progress ---------- */
+const KEY = 'uipath-cartographer-progress-v2';
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { progress = {}; }
+const ALL = ['p1','p2','p3','p4','p5','p6'];
+function saveProgress(){ try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
+function updateOverall(){
+  const done = ALL.filter(id => progress[id]).length;
+  document.getElementById('barFill').style.width = Math.round(done / ALL.length * 100) + '%';
+  document.getElementById('barText').textContent = `${done} of ${ALL.length} practice tasks complete`;
+  document.querySelectorAll('[data-check]').forEach(cb => { cb.checked = !!progress[cb.dataset.check]; });
+}
+document.addEventListener('change', ev => {
+  const cb = ev.target.closest('[data-check]');
+  if (cb) { progress[cb.dataset.check] = cb.checked; saveProgress(); updateOverall(); }
+});
+
+/* ---------- Views ---------- */
+const VIEWS = ['access','concepts','steps','worksheet','work','practice','help'];
+function showView(v){
+  if (!VIEWS.includes(v)) v = 'access';
+  VIEWS.forEach(n => { document.getElementById('view-' + n).hidden = n !== v; });
+  document.querySelectorAll('#mainTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+}
+document.querySelectorAll('#mainTabs button').forEach(b => b.addEventListener('click', () => {
+  location.hash = b.dataset.view; showView(b.dataset.view); window.scrollTo(0, 0);
+}));
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+showView(location.hash.slice(1) || 'access');
+
+/* ---------- Process worksheet ---------- */
+const WS_KEY = 'uipath-cartographer-worksheet-v1';
+const MODES = ['Fully Automated', 'Assisted', 'Agent', 'Human Review', 'Manual'];
+const EXAMPLE = {
+  name: 'Leave request',
+  steps: [
+    { step: 'Employee emails manager with dates and reason', role: 'Employee', system: 'Email', mode: 'Assisted', rule: 'Request must include start and end dates' },
+    { step: 'Manager checks team calendar and decides', role: 'Manager', system: 'Calendar', mode: 'Human Review', rule: 'Requests over 10 days need a second approval' },
+    { step: 'HR copies approved dates into a spreadsheet', role: 'HR', system: 'Spreadsheet', mode: 'Fully Automated', rule: 'Dates must not overlap an existing leave' },
+    { step: 'HR checks and updates the leave balance', role: 'HR', system: 'Spreadsheet', mode: 'Fully Automated', rule: 'Balance cannot go below zero without approval' },
+    { step: 'Employee receives confirmation email', role: 'System', system: 'Email', mode: 'Fully Automated', rule: 'Send within one hour of approval' }
+  ]
+};
+let ws = { name: '', steps: [] };
+function loadWs(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(WS_KEY));
+    if (saved && Array.isArray(saved.steps)) ws = saved;
+  } catch (e) {}
+}
+function saveWs(){
+  try { localStorage.setItem(WS_KEY, JSON.stringify(ws)); } catch (e) { setWsStatus('Could not save in this browser. Download your work to keep it.'); return; }
+  setWsStatus('Saved in this browser.');
+}
+function setWsStatus(t){ document.getElementById('wsStatus').textContent = t; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderRows(){
+  const wrap = document.getElementById('wsRows');
+  if (!ws.steps.length) {
+    wrap.innerHTML = '<p class="meta">No steps yet. Select "Load leave request example" or "Add step".</p>';
+    return;
+  }
+  wrap.innerHTML = ws.steps.map((s, i) => `
+    <div class="ws-row" data-i="${i}">
+      <input type="text" data-f="step" aria-label="Step ${i + 1}" value="${esc(s.step)}" placeholder="What happens">
+      <input type="text" data-f="role" aria-label="Role for step ${i + 1}" value="${esc(s.role)}" placeholder="Role">
+      <input type="text" data-f="system" aria-label="System for step ${i + 1}" value="${esc(s.system)}" placeholder="System">
+      <select data-f="mode" aria-label="Automation mode for step ${i + 1}">
+        ${MODES.map(m => `<option value="${m}"${m === s.mode ? ' selected' : ''}>${m}</option>`).join('')}
+      </select>
+      <input type="text" data-f="rule" aria-label="Business rule for step ${i + 1}" value="${esc(s.rule)}" placeholder="Business rule">
+      <button class="rm" type="button" data-remove="${i}" aria-label="Remove step ${i + 1}">×</button>
+    </div>`).join('');
+  document.getElementById('wsName').value = ws.name;
+}
+
+function buildMarkdown(){
+  const title = ws.name.trim() || 'Untitled process';
+  const lines = [];
+  lines.push('# ' + title + ': AS-IS and TO-BE worksheet', '');
+  lines.push('## AS-IS steps', '');
+  if (!ws.steps.length) lines.push('_No steps yet._', '');
+  ws.steps.forEach((s, i) => {
+    lines.push((i + 1) + '. ' + (s.step || '(step not written)') + ' (role: ' + (s.role || 'not set') + ', system: ' + (s.system || 'not set') + ')');
+  });
+  lines.push('', '## TO-BE automation modes', '');
+  lines.push('| Step | Automation mode | Business rule |', '| --- | --- | --- |');
+  ws.steps.forEach((s, i) => {
+    lines.push('| ' + (i + 1) + '. ' + (s.step || '') + ' | ' + s.mode + ' | ' + (s.rule || '') + ' |');
+  });
+  lines.push('', '## Open questions', '', '- ', '');
+  return lines.join('\n');
+}
+function updatePreview(){
+  document.getElementById('wsPreview').textContent = buildMarkdown();
+}
+
+function setupWorksheet(){
+  loadWs();
+  renderRows();
+  updatePreview();
+  const wsNameEl = document.getElementById('wsName');
+  wsNameEl.addEventListener('input', () => { ws.name = wsNameEl.value; saveWs(); updatePreview(); });
+
+  const rows = document.getElementById('wsRows');
+  rows.addEventListener('input', ev => {
+    const row = ev.target.closest('.ws-row');
+    if (!row) return;
+    const i = Number(row.dataset.i);
+    ws.steps[i][ev.target.dataset.f] = ev.target.value;
+    saveWs(); updatePreview();
+  });
+  rows.addEventListener('change', ev => {
+    const row = ev.target.closest('.ws-row');
+    if (!row || ev.target.tagName !== 'SELECT') return;
+    ws.steps[Number(row.dataset.i)].mode = ev.target.value;
+    saveWs(); updatePreview();
+  });
+  rows.addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-remove]');
+    if (!btn) return;
+    ws.steps.splice(Number(btn.dataset.remove), 1);
+    renderRows(); saveWs(); updatePreview();
+  });
+
+  document.getElementById('wsExample').addEventListener('click', () => {
+    ws = JSON.parse(JSON.stringify(EXAMPLE));
+    renderRows(); saveWs(); updatePreview();
+  });
+  document.getElementById('wsAdd').addEventListener('click', () => {
+    ws.steps.push({ step: '', role: '', system: '', mode: 'Manual', rule: '' });
+    renderRows(); saveWs(); updatePreview();
+    const inputs = document.querySelectorAll('.ws-row input[data-f="step"]');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  document.getElementById('wsClear').addEventListener('click', () => {
+    ws = { name: '', steps: [] };
+    renderRows(); saveWs(); updatePreview();
+  });
+  document.getElementById('wsDownload').addEventListener('click', () => {
+    const md = buildMarkdown();
+    const safe = (ws.name.trim() || 'process').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'process';
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = safe + '-worksheet.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setWsStatus('Downloaded ' + a.download + '.');
+  });
+  document.getElementById('wsCopy').addEventListener('click', async () => {
+    const md = buildMarkdown();
+    try {
+      await navigator.clipboard.writeText(md);
+      setWsStatus('Copied to clipboard.');
+    } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('wsPreview'));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      setWsStatus('Copy is blocked here. The preview is selected, so press Ctrl+C or Cmd+C.');
+    }
+  });
+}
+setupWorksheet();
+
+/* ---------- Theme ---------- */
+const THEMES = ['system','light','dark'];
+let themeIdx = 0;
+try { themeIdx = Math.max(0, THEMES.indexOf(localStorage.getItem('uipath-cartographer-theme'))); } catch (e) {}
+function applyTheme(){
+  const t = THEMES[themeIdx];
+  if (t === 'system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = 'Theme: ' + t[0].toUpperCase() + t.slice(1);
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  try { localStorage.setItem('uipath-cartographer-theme', THEMES[themeIdx]); } catch (e) {}
+  applyTheme();
+});
+applyTheme();
+updateOverall();
+</script>
+</body>
+</html>
