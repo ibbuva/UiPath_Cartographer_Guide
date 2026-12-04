@@ -111,9 +111,10 @@ input[type=text], select{font:inherit; width:100%; min-width:0; padding:8px 10px
     <button type="button" data-view="concepts" aria-selected="false">2. Key concepts</button>
     <button type="button" data-view="steps" aria-selected="false">3. Step by step</button>
     <button type="button" data-view="worksheet" aria-selected="false">4. Worksheet</button>
-    <button type="button" data-view="work" aria-selected="false">5. All the work</button>
-    <button type="button" data-view="practice" aria-selected="false">6. Practice</button>
-    <button type="button" data-view="help" aria-selected="false">7. Help and links</button>
+    <button type="button" data-view="terms" aria-selected="false">5. Terms and samples</button>
+    <button type="button" data-view="work" aria-selected="false">6. All the work</button>
+    <button type="button" data-view="practice" aria-selected="false">7. Practice</button>
+    <button type="button" data-view="help" aria-selected="false">8. Help and links</button>
   </nav>
 </div>
 
@@ -209,8 +210,33 @@ input[type=text], select{font:inherit; width:100%; min-width:0; padding:8px 10px
 
       <div class="step">
         <h4>Business process vs business task</h4>
-        <p><strong>Business process</strong> is a multi-session interview that maps a whole process. It produces a PDD and, once the PDD is approved, an SDD. <strong>Business task</strong> is a shorter, single-session, single-owner flow for one task. It produces a 5-section Task Design Document (TDD).</p>
-        <div class="example"><strong>Example:</strong> "How we onboard a new supplier" is a business process. "Reset a customer's password" is a business task.</div>
+        <p>Cartographer offers two ways to document work. Pick the one that matches the size of what you are documenting.</p>
+        <ul>
+          <li><strong>Business process</strong> is for a whole process that involves several people or systems and takes more than one sitting. You answer questions over several sessions. The end results are a PDD (the full design document) and, after the PDD is approved, an SDD (the build plan for developers).</li>
+          <li><strong>Business task</strong> is for one small piece of work with one owner. You finish it in a single session. The end result is a TDD (Task Design Document), which has five sections.</li>
+        </ul>
+        <p><strong>A simple way to choose:</strong> ask "Does this involve several people, several systems, or a hand-off between teams?" If yes, use a business process. If one person does the whole job in one go, use a business task.</p>
+        <div class="example"><strong>Business process example:</strong> "How we onboard a new supplier" passes through procurement, finance and the IT team, so it needs a full PDD and SDD.<br><strong>Business task example:</strong> "Reset a customer's password" is one person's job, so a TDD is enough.</div>
+        <h4 style="margin-top:14px">What changes between the two</h4>
+        <table>
+          <tr><th></th><th>Business process</th><th>Business task</th></tr>
+          <tr><td>Scope</td><td>A whole process, end to end</td><td>One task</td></tr>
+          <tr><td>Sessions</td><td>Several, over days or weeks</td><td>One</td></tr>
+          <tr><td>People</td><td>Many roles and teams</td><td>One owner</td></tr>
+          <tr><td>Output</td><td>PDD, then SDD after approval</td><td>TDD with five sections</td></tr>
+          <tr><td>Approval</td><td>PDD approved before the SDD</td><td>Review and approve the TDD</td></tr>
+        </table>
+        <div class="warn"><strong>Remember:</strong> the TDD is not a shorter PDD. It is a different document for a single task. Use the PDD path when the work spans several people or systems.</div>
+        <h4 style="margin-top:14px">The five sections of a TDD</h4>
+        <p class="meta">These are the section names from UiPath's documentation. Plain-language meaning is added here to help you read them.</p>
+        <ol>
+          <li><strong>Process Overview</strong>: what the task is, in one or two sentences.</li>
+          <li><strong>Process Summary</strong>: the main steps, written briefly from start to finish.</li>
+          <li><strong>Scope Boundaries</strong>: what the task includes, and what it does not include.</li>
+          <li><strong>Exceptions &amp; Edge Cases</strong>: the unusual situations, and what should happen in each one.</li>
+          <li><strong>Data &amp; System Requirements</strong>: the information and systems the task needs.</li>
+        </ol>
+        <div class="example"><strong>Example:</strong> for "Reset a customer password", the Scope Boundaries section might say "in scope: standard accounts; out of scope: locked accounts." See a complete sample in the Terms and samples tab.</div>
       </div>
 
       <div class="step">
@@ -463,7 +489,111 @@ input[type=text], select{font:inherit; width:100%; min-width:0; padding:8px 10px
     </article>
   </section>
 
-  <!-- 5. ALL THE WORK -->
+  <!-- 5. TERMS AND SAMPLES -->
+  <section id="view-terms" hidden>
+    <article class="card">
+      <h2>Sample documents</h2>
+      <p class="meta">These are invented examples that show what each document usually contains. They are not official UiPath templates. Use <strong>Open</strong> to read one in a new window, or <strong>Download</strong> to save it. Each file opens in any browser.</p>
+      <div class="step">
+        <h4>Process Design Document (PDD): Leave request</h4>
+        <p>Covers the current process (AS-IS), the future process (TO-BE), roles, business rules and open questions.</p>
+        <p><a class="link" href="samples/sample-pdd.html" target="_blank" rel="noopener">Open sample PDD in a new window</a> &nbsp;·&nbsp; <a class="link" href="samples/sample-pdd.html" download="sample-pdd.html">Download sample PDD</a></p>
+      </div>
+      <div class="step">
+        <h4>Solution Design Document (SDD): Leave request</h4>
+        <p>Written for developers after the PDD is approved. Covers components, inputs and outputs, error handling, security and test cases.</p>
+        <p><a class="link" href="samples/sample-sdd.html" target="_blank" rel="noopener">Open sample SDD in a new window</a> &nbsp;·&nbsp; <a class="link" href="samples/sample-sdd.html" download="sample-sdd.html">Download sample SDD</a></p>
+      </div>
+      <div class="step">
+        <h4>Task Design Document (TDD): Reset a customer password</h4>
+        <p>A five-section document for one task. Uses the five section names explained in Key concepts.</p>
+        <p><a class="link" href="samples/sample-tdd.html" target="_blank" rel="noopener">Open sample TDD in a new window</a> &nbsp;·&nbsp; <a class="link" href="samples/sample-tdd.html" download="sample-tdd.html">Download sample TDD</a></p>
+      </div>
+      <div class="warn"><strong>Note:</strong> the real PDD is a Word (.docx) file that Cartographer generates for you. The samples here show the structure in a format that opens in any browser.</div>
+    </article>
+
+    <article class="card">
+      <h2>Plain-English meanings of terms</h2>
+      <p class="meta">Many words in this guide are specific to UiPath or to business analysis. Each one is explained in everyday language below.</p>
+
+      <h4 style="margin-top:14px">Documents</h4>
+      <dl>
+        <dt>PDD (Process Design Document)</dt><dd>A full document that describes a process: how it works now, how it should work in future, the rules, and the open questions. Business owners approve it.</dd>
+        <dt>SDD (Solution Design Document)</dt><dd>A technical plan that tells developers how to build the automation. Created only after the PDD is approved.</dd>
+        <dt>TDD (Task Design Document)</dt><dd>A short document with five sections, for one task done by one person in one sitting.</dd>
+        <dt>SOP (Standard Operating Procedure)</dt><dd>A written set of steps for doing a job. Often the starting material you give Cartographer.</dd>
+        <dt>Transformation Brief</dt><dd>A short, three-to-five-page summary of the changes a process needs.</dd>
+      </dl>
+
+      <h4 style="margin-top:14px">Process words</h4>
+      <dl>
+        <dt>AS-IS</dt><dd>How the process works today, including the steps, people, systems, rules and gaps.</dd>
+        <dt>TO-BE</dt><dd>How the process should work in future, after automation and improvements.</dd>
+        <dt>Business process</dt><dd>A whole process with several people or systems, documented over several sessions.</dd>
+        <dt>Business task</dt><dd>One job done by one person, documented in one session.</dd>
+        <dt>Business rule</dt><dd>A rule the process must follow, such as "requests over 10 days need a second approval."</dd>
+        <dt>Gap</dt><dd>Something missing or unclear in the process, such as a step with no owner.</dd>
+        <dt>Transformation decision</dt><dd>A proposed change to the process that you accept or reject.</dd>
+        <dt>Automation mode</dt><dd>The way a step is handled in future: Fully Automated, Assisted, Agent, Human Review or Manual.</dd>
+        <dt>Fully Automated / Assisted / Agent / Human Review / Manual</dt><dd>Fully Automated: a system does it alone. Assisted: a robot or agent helps a person. Agent: an AI agent decides or acts. Human Review: a person checks the result. Manual: a person does it.</dd>
+      </dl>
+
+      <h4 style="margin-top:14px">Working in Cartographer</h4>
+      <dl>
+        <dt>Refine section</dt><dd>A link at the bottom of a PDD section. Describe a change in plain words, and Cartographer rewrites that section.</dd>
+        <dt>Document panel</dt><dd>The area where you read and edit a generated document.</dd>
+        <dt>Approval mode</dt><dd>A setting that controls how often Cartographer stops to ask your permission before it acts.</dd>
+        <dt>Restricted access</dt><dd>A setting that limits what Cartographer is allowed to reach. Set to Off for the SDD step.</dd>
+        <dt>Full access, Smart, Adaptive</dt><dd>Approval mode options. Full access asks the least. Smart and Adaptive ask depending on the risk.</dd>
+        <dt>Autonomously / Interactively</dt><dd>Two ways to run the SDD step. Autonomously pauses only when a case review is required. Interactively pauses at each design checkpoint.</dd>
+        <dt>Product switcher</dt><dd>The menu in the title bar that switches between Assistant, Delegate and Cartographer.</dd>
+        <dt>Progress panel</dt><dd>The panel that shows what is still open, such as the FACTS (AS-IS) group.</dd>
+        <dt>Routines</dt><dd>Saved, repeatable instructions you can start from the + menu.</dd>
+      </dl>
+
+      <h4 style="margin-top:14px">Learning, knowledge and extensions</h4>
+      <dl>
+        <dt>Map of Work</dt><dd>The product's planned single, versioned record of how the business runs. Documents are created from it.</dd>
+        <dt>Decision Ledger</dt><dd>A log of the decisions made while work runs, which is planned to feed back into the Map of Work.</dd>
+        <dt>Skill</dt><dd>A reusable set of instructions that teaches Cartographer how to do a type of task.</dd>
+        <dt>Plugin</dt><dd>A bundle of skills and MCP servers that a team can share.</dd>
+        <dt>Connector</dt><dd>A ready-made link to an app, such as an email or CRM service, that handles sign-in for you.</dd>
+        <dt>Integration Service</dt><dd>UiPath's service that provides ready-made connectors to business apps.</dd>
+        <dt>MCP (Model Context Protocol)</dt><dd>A standard way for AI tools to use other tools. An MCP server offers those tools.</dd>
+        <dt>MCP app</dt><dd>An MCP server that shows a small interactive screen inside the conversation.</dd>
+      </dl>
+
+      <h4 style="margin-top:14px">Setup and accounts</h4>
+      <dl>
+        <dt>UiPath Assistant</dt><dd>The desktop app where you open Cartographer and other UiPath products.</dd>
+        <dt>Orchestrator</dt><dd>UiPath's management service that stores users, licences and connections for your tenant.</dd>
+        <dt>Tenant</dt><dd>Your own workspace inside UiPath cloud, where your projects and users live.</dd>
+        <dt>Organization</dt><dd>The top-level account for a company or personal account. It contains tenants and users.</dd>
+        <dt>User license</dt><dd>Permission for a person to use a product. Cartographer needs one.</dd>
+        <dt>Personal Automation</dt><dd>An organization setting that allows people to build automations on their own computers.</dd>
+        <dt>User License Management</dt><dd>An admin setting that controls which people receive which licences.</dd>
+        <dt>Orchestrator connection</dt><dd>The sign-in link between Assistant and your tenant, found under Preferences.</dd>
+        <dt>Community Edition</dt><dd>UiPath's free personal account, with limited licences and forum-only support.</dd>
+      </dl>
+
+      <h4 style="margin-top:14px">Publishing and storage</h4>
+      <dl>
+        <dt>Automation Hub</dt><dd>A shared library where the team finds published documents and processes.</dd>
+        <dt>Process Repository</dt><dd>The list of business processes inside Automation Hub. Names must match exactly to update a record.</dd>
+        <dt>Documentation tab</dt><dd>The tab on an Automation Hub process record where its PDD and SDD cards appear.</dd>
+        <dt>Handoff</dt><dd>The final stage: publishing the approved documents so the team can use them.</dd>
+        <dt>BPMN</dt><dd>A standard diagram style for drawing processes, with boxes, arrows and decision diamonds.</dd>
+      </dl>
+
+      <h4 style="margin-top:14px">Other</h4>
+      <dl>
+        <dt>OCR (optical character recognition)</dt><dd>Turns a scanned image into text, so the computer can read it. Needed for scanned PDFs.</dd>
+        <dt>Attach files</dt><dd>Adds documents, images or recordings to the conversation. Found under the + button.</dd>
+      </dl>
+    </article>
+  </section>
+
+  <!-- 6. ALL THE WORK -->
   <section id="view-work" hidden>
     <article class="card">
       <h2>Everything Cartographer does</h2>
@@ -605,7 +735,7 @@ document.addEventListener('change', ev => {
 });
 
 /* ---------- Views ---------- */
-const VIEWS = ['access','concepts','steps','worksheet','work','practice','help'];
+const VIEWS = ['access','concepts','steps','worksheet','terms','work','practice','help'];
 function showView(v){
   if (!VIEWS.includes(v)) v = 'access';
   VIEWS.forEach(n => { document.getElementById('view-' + n).hidden = n !== v; });
