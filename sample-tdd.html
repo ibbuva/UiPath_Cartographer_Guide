@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sample TDD: Reset a password</title>
+<style>body{font:15px/1.6 system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px 16px;color:#1c1e24}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:4px}.banner{background:#e1edf5;padding:10px 14px;border-radius:8px;font-size:14px}</style></head><body>
+<p class="banner"><strong>Sample only.</strong> This is an invented example of a Task Design Document (TDD), the five-section document for a single business task. The five section names come from UiPath's documentation. The content below is an illustration, not an official template.</p>
+<h1>Task Design Document: Reset a customer password</h1>
+<p>Owner: Support team lead · One session · Status: draft</p>
+
+<h2>1. Process Overview</h2>
+<p>A support agent resets a customer's password after the customer has passed identity checks. This is one task with one owner, so it is documented as a business task.</p>
+
+<h2>2. Process Summary</h2>
+<ol>
+<li>Agent checks the customer's identity using the two verification questions.</li>
+<li>Agent opens the customer record and selects Reset password.</li>
+<li>System sends a one-time reset link to the customer's registered email.</li>
+<li>Agent confirms with the customer that the link arrived.</li>
+</ol>
+
+<h2>3. Scope Boundaries</h2>
+<ul>
+<li><strong>In scope:</strong> password reset for standard customer accounts.</li>
+<li><strong>Out of scope:</strong> locked accounts, changes to registered email, and staff accounts.</li>
+</ul>
+
+<h2>4. Exceptions &amp; Edge Cases</h2>
+<ul>
+<li>Identity check fails: do not reset. Record the attempt and follow the security procedure.</li>
+<li>Customer has no registered email: ask the customer to contact the security team.</li>
+<li>Reset link does not arrive after 10 minutes: resend once, then escalate.</li>
+</ul>
+
+<h2>5. Data &amp; System Requirements</h2>
+<ul>
+<li><strong>Data:</strong> customer ID, registered email, verification answers (never stored in notes).</li>
+<li><strong>Systems:</strong> customer account system, email service, support ticket tool.</li>
+<li><strong>Access:</strong> agent role with permission to reset passwords.</li>
+</ul>
+</body></html>

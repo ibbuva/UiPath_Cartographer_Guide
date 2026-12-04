@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sample SDD: Leave request</title>
+<style>body{font:15px/1.6 system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px 16px;color:#1c1e24}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:4px}.banner{background:#e1edf5;padding:10px 14px;border-radius:8px;font-size:14px}code,pre{font-family:ui-monospace,monospace;font-size:13px;background:#eceae3;padding:2px 4px;border-radius:4px}pre{padding:10px;overflow-x:auto}</style></head><body>
+<p class="banner"><strong>Sample only.</strong> This is an invented example that shows what a Solution Design Document (SDD) usually contains. It is not an official UiPath template. The SDD is written for developers and coding agents, and is generated only after the PDD is approved.</p>
+<h1>Solution Design Document: Leave request</h1>
+<p>Based on: Leave request PDD v1.0 (approved) · Target: Automation Hub</p>
+
+<h2>1. Solution overview</h2>
+<p>An agent reads leave requests from the request inbox, checks the leave balance, and sends the manager a recommendation. A process model routes unusual requests to a manager approval task. Approved requests are written to the HR spreadsheet.</p>
+
+<h2>2. Components</h2>
+<ul>
+<li><strong>Request classifier agent</strong>: reads subject and body, returns intent and dates.</li>
+<li><strong>Balance lookup tool</strong>: MCP tool that reads the leave balance.</li>
+<li><strong>Approval routing</strong>: gateway on request length (over 10 days goes to a user task).</li>
+<li><strong>Recording bot</strong>: writes approved dates to the spreadsheet.</li>
+</ul>
+
+<h2>3. Inputs and outputs</h2>
+<pre>Input:  employeeId (text), startDate (date), endDate (date), reason (text)
+Output: decision (Approved | Rejected | NeedsReview), reasonText (text)</pre>
+
+<h2>4. Business rules to implement</h2>
+<ul>
+<li>Requests over 10 days create a manager approval task.</li>
+<li>Overlapping dates are rejected automatically.</li>
+<li>Balance below zero sends the request to NeedsReview.</li>
+</ul>
+
+<h2>5. Error handling</h2>
+<ul>
+<li>Balance tool timeout: retry three times, then create an exception task for HR.</li>
+<li>Spreadsheet write failure: stop the bot and notify the HR queue.</li>
+</ul>
+
+<h2>6. Security</h2>
+<ul>
+<li>The balance tool uses a read-only service account.</li>
+<li>Employee IDs are masked in logs.</li>
+</ul>
+
+<h2>7. Test cases (sample)</h2>
+<ul>
+<li>Three-day request, sufficient balance: Approved.</li>
+<li>Request overlapping an approved leave: Rejected.</li>
+<li>Twelve-day request: routed to manager approval.</li>
+</ul>
+</body></html>
